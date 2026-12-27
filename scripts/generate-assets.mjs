@@ -1,15 +1,17 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const USERNAME = 'Zealotch';
 const ROOT = process.cwd();
 const ASSETS_DIR = join(ROOT, 'assets');
+const ICONS_DIR = join(ASSETS_DIR, 'icons');
 const TIMEOUT_MS = 10000;
 
 const FLAGSHIP = [
   {
     repo: 'ImmerseTL',
     slug: 'immersetl',
+    iconFile: 'immersetl.png',
     accent: '#38bdf8',
     fallbackVersion: 'v2.8.0',
     fallbackLang: 'JavaScript',
@@ -21,6 +23,7 @@ const FLAGSHIP = [
   {
     repo: 'TransChat',
     slug: 'transchat',
+    iconFile: 'transchat.png',
     accent: '#818cf8',
     fallbackVersion: 'v2.0.0',
     fallbackLang: 'JavaScript',
@@ -32,6 +35,7 @@ const FLAGSHIP = [
   {
     repo: 'MediaForge',
     slug: 'mediaforge',
+    iconFile: 'mediaforge.png',
     accent: '#f59e0b',
     fallbackVersion: 'v2.0.0',
     fallbackLang: 'Python',
@@ -43,6 +47,7 @@ const FLAGSHIP = [
   {
     repo: 'AetherSleep',
     slug: 'aethersleep',
+    iconFile: 'aether-sleep.png',
     accent: '#34d399',
     fallbackVersion: 'v2.0.0',
     fallbackLang: 'Python',
@@ -184,8 +189,17 @@ const renderStatsStripSvg = ({ publicRepos, totalStars, flagshipCount, syncedDat
 `;
 };
 
+const loadIconDataUri = (iconFile) => {
+  const fullPath = join(ICONS_DIR, iconFile);
+  if (!existsSync(fullPath)) return null;
+  const b64 = readFileSync(fullPath).toString('base64');
+  return `data:image/png;base64,${b64}`;
+};
+
 const renderProjectCardSvg = ({
   name,
+  slug,
+  iconDataUri,
   version,
   descriptionLines,
   language,
@@ -193,17 +207,34 @@ const renderProjectCardSvg = ({
   accent,
   pushedDate,
 }) => {
+  const hasIcon = Boolean(iconDataUri);
+  const titleX = hasIcon ? 56 : 24;
   const titleApproxWidth = Math.round(name.length * 9.0);
-  const pillX = 24 + titleApproxWidth + 10;
+  const pillX = titleX + titleApproxWidth + 10;
   const pillWidth = version ? Math.max(46, Math.round(version.length * 7.2 + 16)) : 0;
   const langColor = LANG_COLORS[language] ?? '#a1a1aa';
   const langTextWidth = Math.round(language.length * 6.8);
   const starGroupX = 36 + langTextWidth + 14;
+  const clipId = `icon-clip-${slug}`;
+
+  const defsMarkup = hasIcon
+    ? `  <defs>
+    <clipPath id="${escapeXml(clipId)}">
+      <rect x="22" y="15" width="24" height="24" rx="6"/>
+    </clipPath>
+  </defs>`
+    : '';
+
+  const iconMarkup = hasIcon
+    ? `  <rect x="22" y="15" width="24" height="24" rx="6" fill="#18181b"/>
+  <image href="${iconDataUri}" x="22" y="15" width="24" height="24" clip-path="url(#${escapeXml(clipId)})" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="22.5" y="15.5" width="23" height="23" rx="5.5" stroke="#27272a"/>`
+    : '';
 
   const descMarkup = descriptionLines
     .map(
       (line, idx) =>
-        `  <text x="24" y="${60 + idx * 19}" fill="#a1a1aa" font-family="${FONT_SANS}" font-size="12.5">${escapeXml(line)}</text>`
+        `  <text x="24" y="${62 + idx * 19}" fill="#a1a1aa" font-family="${FONT_SANS}" font-size="12.5">${escapeXml(line)}</text>`
     )
     .join('\n');
 
@@ -217,10 +248,12 @@ const renderProjectCardSvg = ({
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="430" height="132" viewBox="0 0 430 132" fill="none" role="img" aria-label="${escapeXml(name)} — ${escapeXml(descriptionLines.join(' '))}">
+${defsMarkup}
   <rect x="0.5" y="0.5" width="429" height="131" rx="12" fill="#111115" stroke="#27272a"/>
   <rect x="1" y="14" width="3" height="104" rx="1.5" fill="${escapeXml(accent)}"/>
 
-  <text x="24" y="32" fill="#f4f4f5" font-family="${FONT_SANS}" font-size="16" font-weight="600">${escapeXml(name)}</text>
+${iconMarkup}
+  <text x="${titleX}" y="32.5" fill="#f4f4f5" font-family="${FONT_SANS}" font-size="16" font-weight="600">${escapeXml(name)}</text>
 ${versionMarkup}
   <text x="406" y="31" text-anchor="end" fill="#71717a" font-family="${FONT_MONO}" font-size="13">↗</text>
 
@@ -333,6 +366,8 @@ const main = async () => {
       );
       const svg = renderProjectCardSvg({
         name: item.repo,
+        slug: item.slug,
+        iconDataUri: loadIconDataUri(item.iconFile),
         version: releaseData?.tag_name ?? item.fallbackVersion,
         descriptionLines: item.descriptionLines,
         language: item.languageOverride || repoData?.language || item.fallbackLang,
