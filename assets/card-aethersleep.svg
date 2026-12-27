@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="132" viewBox="0 0 430 132" fill="none" role="img" aria-label="AetherSleep — Smart Windows power automation utility with activity triggers (Network, CPU, GPU, Process) for unattended hibernate, sleep, and shutdown.">
+  <rect x="0.5" y="0.5" width="429" height="131" rx="12" fill="#111115" stroke="#27272a"/>
+  <rect x="1" y="14" width="3" height="104" rx="1.5" fill="#34d399"/>
+
+  <text x="24" y="32" fill="#f4f4f5" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600">AetherSleep</text>
+  <rect x="133" y="17" width="59" height="20" rx="5" fill="#18181b" stroke="#27272a"/>
+  <text x="162.5" y="30.5" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">v2.0.0</text>
+  <text x="406" y="31" text-anchor="end" fill="#71717a" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13">↗</text>
+
+  <text x="24" y="60" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Smart Windows power automation utility with activity</text>
+  <text x="24" y="79" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">triggers (Network, CPU, GPU, Process) for unattended…</text>
+
+  <circle cx="28" cy="110" r="3.5" fill="#facc15"/>
+  <text x="38" y="114" fill="#d4d4d8" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11">JavaScript</text>
+
+  <g transform="translate(118, 103.5)">
+    <path d="M6 0.8L7.46 3.93L10.9 4.41L8.41 6.82L9.01 10.25L6 8.62L2.99 10.25L3.59 6.82L1.1 4.41L4.54 3.93L6 0.8Z" fill="#a1a1aa"/>
+    <text x="15" y="10.5" fill="#d4d4d8" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11">0</text>
+  </g>
+  <text x="406" y="114" text-anchor="end" fill="#71717a" font-family="ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">updated 26 Dec</text>
+</svg>
