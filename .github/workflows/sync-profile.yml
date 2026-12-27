@@ -30,19 +30,19 @@ jobs:
         with:
           node-version: 24
 
-      - name: Generate SVG assets and update README
+      - name: Generate SVG assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/generate-assets.mjs
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet assets/ README.md && [ -z "$(git ls-files --others --exclude-standard assets/)" ]; then
+          if git diff --quiet assets/ && [ -z "$(git ls-files --others --exclude-standard assets/)" ]; then
             echo "No changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md
+          git add assets/
           git commit -m "chore: sync GitHub profile stats [skip ci]"
           git push

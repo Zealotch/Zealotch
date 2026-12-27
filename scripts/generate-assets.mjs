@@ -1,10 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const USERNAME = 'Zealotch';
 const ROOT = process.cwd();
 const ASSETS_DIR = join(ROOT, 'assets');
-const README_PATH = join(ROOT, 'README.md');
 const TIMEOUT_MS = 10000;
 
 const FLAGSHIP = [
@@ -14,8 +13,10 @@ const FLAGSHIP = [
     accent: '#38bdf8',
     fallbackVersion: 'v2.8.0',
     fallbackLang: 'JavaScript',
-    fallbackDesc:
-      'Real-time YouTube subtitle translator with Dual Mode, Japanese Romaji, and Custom Glossary.',
+    descriptionLines: [
+      'Real-time YouTube subtitle translator with Dual Mode,',
+      'Japanese Romaji, clean pacing, and custom glossary.',
+    ],
   },
   {
     repo: 'TransChat',
@@ -23,8 +24,10 @@ const FLAGSHIP = [
     accent: '#818cf8',
     fallbackVersion: 'v2.0.0',
     fallbackLang: 'JavaScript',
-    fallbackDesc:
-      'Real-time YouTube translator for Live Chat, Comments, and Shorts with Gemini AI and Smart Glossary.',
+    descriptionLines: [
+      'YouTube live chat, comment, and Shorts translator',
+      'powered by Google Translate, Gemini API, and OCR.',
+    ],
   },
   {
     repo: 'MediaForge',
@@ -32,24 +35,29 @@ const FLAGSHIP = [
     accent: '#f59e0b',
     fallbackVersion: 'v2.0.0',
     fallbackLang: 'Python',
-    fallbackDesc:
-      'Desktop media downloader and local library manager powered by PySide6, yt-dlp, and FFmpeg.',
+    descriptionLines: [
+      'Desktop GUI for yt-dlp and FFmpeg with playlist',
+      'management and SHA256-verified binary updates.',
+    ],
   },
   {
     repo: 'AetherSleep',
     slug: 'aethersleep',
     accent: '#34d399',
     fallbackVersion: 'v2.0.0',
-    fallbackLang: 'JavaScript',
-    fallbackDesc:
-      'Smart Windows power automation utility with activity triggers for unattended sleep and hibernate.',
+    fallbackLang: 'Python',
+    languageOverride: 'Python',
+    descriptionLines: [
+      'Windows power automation utility with smart triggers',
+      'for scheduled sleep, hibernate, and safe auto-exit.',
+    ],
   },
 ];
 
 const LANG_COLORS = {
   JavaScript: '#facc15',
   TypeScript: '#38bdf8',
-  Python: '#60a5fa',
+  Python: '#3572A5',
   Astro: '#f97316',
   HTML: '#fb923c',
   CSS: '#a78bfa',
@@ -86,42 +94,6 @@ const formatShortDate = (iso) => {
     day: '2-digit',
     month: 'short',
   }).format(parsed);
-};
-
-const wrapLines = (text, maxChars = 54, maxLines = 2) => {
-  const words = String(text ?? '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(' ')
-    .filter(Boolean);
-  const lines = [];
-  let current = '';
-  let truncated = false;
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else if (lines.length < maxLines - 1) {
-      if (current) lines.push(current);
-      current = word;
-    } else {
-      truncated = true;
-      break;
-    }
-  }
-  if (current) {
-    lines.push(current);
-  }
-
-  if (truncated && lines.length > 0) {
-    const idx = lines.length - 1;
-    const last = lines[idx].replace(/[,.;:\s]+$/, '');
-    lines[idx] =
-      last.length > maxChars - 1 ? `${last.slice(0, maxChars - 1).trimEnd()}…` : `${last}…`;
-  }
-
-  return lines;
 };
 
 const getHeaders = () => {
@@ -212,8 +184,15 @@ const renderStatsStripSvg = ({ publicRepos, totalStars, flagshipCount, syncedDat
 `;
 };
 
-const renderProjectCardSvg = ({ name, version, description, language, stars, accent, pushedDate }) => {
-  const lines = wrapLines(description, 54, 2);
+const renderProjectCardSvg = ({
+  name,
+  version,
+  descriptionLines,
+  language,
+  stars,
+  accent,
+  pushedDate,
+}) => {
   const titleApproxWidth = Math.round(name.length * 9.0);
   const pillX = 24 + titleApproxWidth + 10;
   const pillWidth = version ? Math.max(46, Math.round(version.length * 7.2 + 16)) : 0;
@@ -221,7 +200,7 @@ const renderProjectCardSvg = ({ name, version, description, language, stars, acc
   const langTextWidth = Math.round(language.length * 6.8);
   const starGroupX = 36 + langTextWidth + 14;
 
-  const descMarkup = lines
+  const descMarkup = descriptionLines
     .map(
       (line, idx) =>
         `  <text x="24" y="${60 + idx * 19}" fill="#a1a1aa" font-family="${FONT_SANS}" font-size="12.5">${escapeXml(line)}</text>`
@@ -237,7 +216,7 @@ const renderProjectCardSvg = ({ name, version, description, language, stars, acc
     ? `  <text x="406" y="114" text-anchor="end" fill="#71717a" font-family="${FONT_MONO}" font-size="10.5">updated ${escapeXml(pushedDate)}</text>`
     : '';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="430" height="132" viewBox="0 0 430 132" fill="none" role="img" aria-label="${escapeXml(name)} — ${escapeXml(description)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="430" height="132" viewBox="0 0 430 132" fill="none" role="img" aria-label="${escapeXml(name)} — ${escapeXml(descriptionLines.join(' '))}">
   <rect x="0.5" y="0.5" width="429" height="131" rx="12" fill="#111115" stroke="#27272a"/>
   <rect x="1" y="14" width="3" height="104" rx="1.5" fill="${escapeXml(accent)}"/>
 
@@ -315,39 +294,6 @@ ${bars}
 `;
 };
 
-const updateReadmeReposBlock = (otherRepos) => {
-  if (!existsSync(README_PATH)) return;
-  const current = readFileSync(README_PATH, 'utf8');
-  const startMarker = '<!-- REPOS:START -->';
-  const endMarker = '<!-- REPOS:END -->';
-  if (!current.includes(startMarker) || !current.includes(endMarker)) return;
-
-  let blockContent = '';
-  if (otherRepos.length === 0) {
-    blockContent = '_No additional public repositories right now._';
-  } else {
-    const rows = otherRepos.map((r) => {
-      const desc = r.description?.trim() || 'Public repository';
-      const lang = r.language || '—';
-      return `| [**${r.name}**](${r.html_url}) | ${desc.replace(/\|/g, '\\|')} | \`${lang}\` |`;
-    });
-    blockContent = [
-      '| Repository | Description | Language |',
-      '| :--- | :--- | :--- |',
-      ...rows,
-    ].join('\n');
-  }
-
-  const updated = current.replace(
-    new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`),
-    `${startMarker}\n\n${blockContent}\n\n${endMarker}`
-  );
-
-  if (updated !== current) {
-    writeFileSync(README_PATH, updated, 'utf8');
-  }
-};
-
 const main = async () => {
   mkdirSync(ASSETS_DIR, { recursive: true });
 
@@ -388,8 +334,8 @@ const main = async () => {
       const svg = renderProjectCardSvg({
         name: item.repo,
         version: releaseData?.tag_name ?? item.fallbackVersion,
-        description: repoData?.description?.trim() || item.fallbackDesc,
-        language: repoData?.language || item.fallbackLang,
+        descriptionLines: item.descriptionLines,
+        language: item.languageOverride || repoData?.language || item.fallbackLang,
         stars: typeof repoData?.stargazers_count === 'number' ? repoData.stargazers_count : 0,
         accent: item.accent,
         pushedDate: formatShortDate(repoData?.pushed_at),
@@ -403,21 +349,12 @@ const main = async () => {
     writeFileSync(join(ASSETS_DIR, 'activity.svg'), activitySvg, 'utf8');
   }
 
-  const excluded = new Set([
-    USERNAME.toLowerCase(),
-    'zealotch.github.io',
-    ...FLAGSHIP.map((f) => f.repo.toLowerCase()),
-  ]);
-  const otherRepos = publicReposList.filter((r) => !excluded.has(r.name.toLowerCase()));
-  updateReadmeReposBlock(otherRepos);
-
   console.log(
     JSON.stringify({
       publicReposCount,
       totalStars,
       syncedDateWib,
       activityGenerated: Boolean(activitySvg),
-      otherRepos: otherRepos.map((r) => r.name),
     })
   );
 };
